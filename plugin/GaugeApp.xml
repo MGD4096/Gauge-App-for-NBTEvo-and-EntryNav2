@@ -8,7 +8,7 @@
 <pluginApps>
   <pluginApp applicationType="OnlineServices" applicationWeight="210" entryButtonFocusID="32751" insertAfterFocusID="2270" insertStateID="20" text="GAUGE APP">
     <comment/>
-    <entryButton action="6" id="1" model="3" imageModel="4" previewModel="22">
+    <entryButton action="8" id="1" model="3" imageModel="4" previewModel="22">
       <properties/>
     </entryButton>
     <actions>
