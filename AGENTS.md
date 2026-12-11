@@ -24,7 +24,7 @@ docs/EntryEvo_Installation.md, docs/NbtEvo_Installation.md (install guides) and 
 | `src/screens_view.hpp` | screens 1..4 (Driving, Fuel and trip, Performance, Warm-up): frame id of every slot |
 | `src/gauge_ids.hpp` | **generated** by `make_db.py` – never edit by hand |
 | `make_db.py` | entry point of the generator (arguments, stages in order); the single source of the look |
-| `gaugegen/` | the generator's modules, each importing only earlier ones: `base`, `layout` (geometry, `SCREEN_PRESETS`: scale and position per resolution, `configure()`), `ids`, `texts` (`TEXTS`, `UI_LANG_DEFS`), `canvas`, `engine`, `screens` (`SCREEN_LIST`), `checks`, `xml_out`, `header_out`, `packs`, `preview`, `diag` (`gaugegen/__init__.py`) |
+| `gaugegen/` | the generator's modules, each importing only earlier ones: `base`, `layout` (geometry per layout: `Geometry`, `LAYOUTS`, `geometry()`; `SCREEN_PRESETS`: layout, scale and position per resolution, `configure()`), `ids`, `texts` (`TEXTS`, `UI_LANG_DEFS`), `canvas`, `engine`, `screens` (`SCREEN_LIST`), `checks`, `xml_out`, `header_out`, `packs`, `preview`, `diag` (`gaugegen/__init__.py`) |
 | `plugin/` | the plugin's files for 1280x480: `GaugeApp.manifest` (Etch connector id 211, hand-written) and the **generated** `GaugeApp.xml`, `GaugeApp_ALL_*.zip`, `GaugeApp_frames*.bin`, committed so a build needs no Pillow (also generated: `res/preview*.png`) |
 | `tests/` | host tests against a fake framework (`fake_appframework.*`); `check_abi.sh` compares the plugin's `bmw::` imports with `lib/*` |
 | `toolchain/` | Docker image for EntryNav2 (Ubuntu 12.04, armhf GCC 4.6, eglibc 2.15) |
@@ -44,7 +44,11 @@ temp folder rather than inlining long quoted commands). Docker runs from PowerSh
   `python3 make_db.py` (in WSL). `--layout-only` writes only `plugin/GaugeApp.xml` and `src/gauge_ids.hpp` (fast, no Pillow).
 - Host tests (always run before finishing): `make check` (in WSL). Builds both variants with `-std=gnu++98` and runs
   `test_cds_values`, `app_host_test` (NBT + EntryNav2) and the EntryNav2 crash-guard check.
-- Screen resolutions (`gaugegen/layout.py` `SCREEN_PRESETS`: 800x480, 1280x480, 1440x540): one design scaled.
+- Screen resolutions (`gaugegen/layout.py` `SCREEN_PRESETS`: 800x480, 1280x480, 1440x540): 1280x480 and 1440x540
+  scale the 960x400 "wide" layout; 800x480 draws its own 760x446 "compact" layout unscaled. Geometry is data
+  (`layout.LAYOUTS`, `screens.SCREEN_LAYOUTS`) read through `layout.geometry()` / `screens.screens_layout()` while
+  drawing - never import a geometry value by name (`from .layout import ARC_R`), or one run's later resolutions draw
+  the first one's layout. A change to the compact layout must leave the plugin/ files byte-identical.
   1280x480 files are committed in `plugin/`; `python3 make_db.py --all` / `make gen` (in WSL, Pillow)
   writes the others to `gen/<resolution>/` (git-ignored; not `build/`, which Docker owns).
 - EntryNav2 packages: `docker run --rm -v "<project>:/work" -w /work gauge-entrynav2-tc make entrynav2-dist-all`
@@ -95,7 +99,8 @@ temp folder rather than inlining long quoted commands). Docker runs from PowerSh
   state or non-ASCII text, or when image id ranges overlap (`gaugegen/checks.py` `image_ranges()`: add a new frame
   family there first).
 - Visible area ≈ 1250×470 px at 1280x480; the 960×400 design is scaled by the resolution's `SCALE` (1.15) and placed
-  at its (ox, oy) (`SCREEN_PRESETS`; 800x480 and 1440x540 are estimates, not car-verified). ~5 updates/s is fine;
+  at its (ox, oy) (`SCREEN_PRESETS`; 800x480 and 1440x540 are estimates, not car-verified; at 800x480 only the
+  engine screen of the compact layout was seen on a 6.5" unit). ~5 updates/s is fine;
   only changed slots are sent.
 - Texts in the text DB must stay **ASCII** (Polish without diacritics); texts drawn into pictures may use diacritics.
 - XML ids (models, components, actions, states) must be globally unique; screen k uses models `1000k+99` (background)

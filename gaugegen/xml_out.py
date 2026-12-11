@@ -2,7 +2,7 @@
 """GaugeApp.xml: models, actions, events, states (the settings page, the OPTION menu, every screen)."""
 
 from .base import DEFAULT_MENU, MENUS
-from .layout import H, W, sc
+from .layout import geometry, sc
 from .ids import IMG_ICON, IMG_TEST
 from .texts import SETTING_KEYS, TEXTS, TEXT_SETTINGS_TITLE, TITLE, XML_LANG
 from .screens import SCREEN_LIST
@@ -29,7 +29,7 @@ def screen_parts(ox, oy):
         fn = scr.slots
         base = 1000 * s
         models.append("      <raImageModel id=\"%d\"/>\n" % (base + 99))
-        comps = [image(base + 299, base + 99, props(ox, oy, sc(W), sc(H)))]
+        comps = [image(base + 299, base + 99, props(ox, oy, sc(geometry().W), sc(geometry().H)))]
         for i, (_n, x, y, w, h) in enumerate(fn()):
             models.append("      <raImageModel id=\"%d\"/>\n" % (base + 100 + i))
             comps.append(image(base + 300 + i, base + 100 + i, props(sc(x) + ox, sc(y) + oy, sc(w), sc(h))))
@@ -76,7 +76,7 @@ def gauge_parts(slot_list, ox, oy):
     """Models and components of the gauge screen: the background (model 99) and slot i in model 100 + i, all
     raImageModels the app fills with frames of GaugeApp_frames.bin. Positions and sizes in pixels on the car."""
     models = ["      <raImageModel id=\"99\"/>\n"]
-    comps = [image(299, 99, props(ox, oy, sc(W), sc(H)))]
+    comps = [image(299, 99, props(ox, oy, sc(geometry().W), sc(geometry().H)))]
     for i, (_n, x, y, w, h, _img) in enumerate(slot_list):
         models.append("      <raImageModel id=\"%d\"/>\n" % (100 + i))
         comps.append(image(300 + i, 100 + i, props(sc(x) + ox, sc(y) + oy, sc(w), sc(h))))

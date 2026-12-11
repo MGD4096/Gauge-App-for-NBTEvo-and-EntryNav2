@@ -3,7 +3,7 @@
 
 import math
 from .base import Image, UNITS
-from .layout import ARC_STEPS, H, W, WARM_COOLANT, WARM_OIL, WARM_TARGET, sc
+from .layout import ARC_STEPS, WARM_COOLANT, WARM_OIL, WARM_TARGET, geometry, sc
 from .ids import (BDEC_STRIDE, DEC_STRIDE, GLYPHS, IMG_ADEC, IMG_ANGLE, IMG_ARC, IMG_BDEC, IMG_BG_S, IMG_BIG,
     IMG_BLANK, IMG_BRKBAR, IMG_CHART, IMG_DOT, IMG_FUELNUM, IMG_FUEL_UNIT, IMG_GASBAR, IMG_GEAR, IMG_GEAR2,
     IMG_GNUM, IMG_LATNUM, IMG_MARK, IMG_MAXNUM, IMG_PCT, IMG_SARROW, IMG_SCALENUM, IMG_SHIFT, IMG_STATUS,
@@ -59,7 +59,7 @@ def screen_preview(imgs, screen, lang):
                  "P80": dec(5.6), "PBRK": dec(37.8), "PQ": dec(15.3), "STATUS": IMG_STATUS + STATUS_LANG_STRIDE * s + 1,
                  "LIVE": dec(0), "MAXLAT": IMG_GNUM + SEP_STRIDE * d + 92, "MAXBRK": IMG_GNUM + SEP_STRIDE * d + 105}
         slot_list = perf_slots()
-    out = Image.new("RGBA", (sc(W), sc(H)), (11, 13, 16, 255))
+    out = Image.new("RGBA", (sc(geometry().W), sc(geometry().H)), (11, 13, 16, 255))
     out.alpha_composite(imgs[IMG_BG_S + len(UI_LANGS) * (screen - 1) + s])
     for name, x, y, _w, _h in slot_list:
         im = imgs.get(names.get(name, IMG_BLANK))
@@ -104,7 +104,7 @@ def preview(imgs, slot_list, lang):
     pick["G_LON"] = IMG_LATNUM + s + 21
     pick["G_DOT"] = IMG_DOT + 9 * 21 + 13
     pick["GEAR_D"] = IMG_GEAR + 13
-    out = Image.new("RGBA", (sc(W), sc(H)), (11, 13, 16, 255))
+    out = Image.new("RGBA", (sc(geometry().W), sc(geometry().H)), (11, 13, 16, 255))
     out.alpha_composite(imgs[engine_background(UI_LANGS.index(lang))])
     for name, x, y, _w, _h, img in slot_list:
         im = imgs[pick.get(name, img)]

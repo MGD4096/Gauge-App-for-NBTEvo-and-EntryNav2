@@ -11,14 +11,16 @@ __init__.py for the modules), for one screen resolution or all of them:
   GaugeApp_ALL_Texts.zip     <lang>.txt ("id=text", the format of BMW's PluginsCoded apps, as used by NBT-AAD)
   res/preview*.png           every screen composed with sample values (to check the look on a PC)
 
-Resolutions (gaugegen/layout.py SCREEN_PRESETS): 800x480, 1280x480 (car-verified), 1440x540. The 1280x480 files are
-the ones in plugin/ (committed); the others go to gen/<resolution>/ unless --out says otherwise.
+Resolutions (gaugegen/layout.py SCREEN_PRESETS): 800x480 (its own compact layout), 1280x480 (car-verified) and 1440x540
+(the wide design). The 1280x480 files are the ones in plugin/ (committed); the others go to gen/<resolution>/ unless
+--out says otherwise.
 
 Found on an EntryNav2 car (diagnostics 1-3): with all 635 frames in the image DB the HMI showed no image at all (and
 reported onError 9); with a few images every path works. Pictures sent by the app as data (PluginApp::updateModel(model,
 bmw::Image)) show, keep their pixel position (properties 20 / 21), stack, and can be replaced 5 times a second. So the
 frames live in GaugeApp_frames*.bin, which the app loads, and the image DB only holds the row icon. The visible area of
-a state there is about 1250 x 470 px: the 960 x 400 design is scaled by SCALE and centred (--x / --y move it).
+a state there is about 1250 x 470 px: the 960 x 400 design is scaled by SCALE and centred (--x / --y move it); 800x480
+draws the 760 x 446 compact layout unscaled.
 
 Needs Pillow and a TrueType font (DejaVu Sans by default; --font to pick another one); --layout-only needs neither.
 
