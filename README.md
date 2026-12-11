@@ -164,7 +164,8 @@ with the longitudinal axis – 65535 only in the first reading – and `driving.
 
 **Not verified – to confirm in a car:**
 - **The NBT Evo version:** the `qcc` build (no QNX SDP 6.5 here) and whether `bmw::Image` is laid out as on EntryNav2.
-- **800x480 and 1440x540** (the size of the state area is estimated, see below).
+- **800x480 and 1440x540** (the size of the state area is estimated, see below). At 800x480 only the engine screen's
+  layout was seen on a 6.5" unit (#3); screens 1..4 of that layout were checked in the previews only.
 - The scale of the throttle and brake values, the sign of the steering angle (`kSteerSign`), the unit of
   `engine.consumption` (calibrated from the tank level), the acceleration signs (`kLatSign`, `kLonSign` in
   `src/cds_values.hpp`). Raw values go to the log.
@@ -179,14 +180,21 @@ with the longitudinal axis – 65535 only in the first reading – and `driving.
 
 ## Screen resolutions
 
-The same look (the 960×400 design) is scaled to every resolution the units run at (`gaugegen/layout.py`,
-`SCREEN_PRESETS`; panel modes: [docs/EntryNav2/System.md](docs/EntryNav2/System.md)):
+Each resolution the units run at draws one of two layouts, scaled and placed in the state (`gaugegen/layout.py`,
+`SCREEN_PRESETS`; panel modes: [docs/EntryNav2/System.md](docs/EntryNav2/System.md)). The wide one is the 960×400
+design. A 6.5" panel has a ~1.6:1 area, so that 2.4:1 design scaled to its width would leave the numbers small and
+about 150 px of height empty; 800x480 has its own 760×446 compact layout instead: the same cards and slots in fewer,
+narrower columns, with bigger digits, arcs and fonts, drawn unscaled.
 
-| Resolution | Screen | Scale | Picture | Position | In a car |
-|---|---|---|---|---|---|
-| 800x480 | 6.5" (EntryNav2 only) | 0.80 | 768×320 | 1, 75 | not verified (smaller text) |
-| 1280x480 | 8.8" (e.g. F40) | 1.15 | 1104×460 | 73, 4 | **verified** (EntryNav2) |
-| 1440x540 | 10.25" | 1.30 | 1248×520 | 81, 5 | not verified |
+| Resolution | Screen | Layout | Scale | Picture | Position | In a car |
+|---|---|---|---|---|---|---|
+| 800x480 | 6.5" (EntryNav2 only) | compact 760×446 | 1.00 | 760×446 | 20, 10 | engine screen seen (#3), screens 1..4 not |
+| 1280x480 | 8.8" (e.g. F40) | wide 960×400 | 1.15 | 1104×460 | 73, 4 | **verified** (EntryNav2) |
+| 1440x540 | 10.25" | wide 960×400 | 1.30 | 1248×520 | 81, 5 | not verified |
+
+A layout is data: `layout.LAYOUTS` (the engine screen and the gauge pieces the other screens share) and
+`screens.SCREEN_LAYOUTS` (screens 1..4), read through `layout.geometry()` / `screens.screens_layout()` while drawing.
+A new layout is one more entry in both; the 1280x480 and 1440x540 files do not change when the compact one does.
 
 The plugin state area at 800x480 and 1440x540 is estimated (as at 1280x480: about 30×10 px less than the panel). If
 the picture is shifted or cut in the car, fix the scale or position in `SCREEN_PRESETS` (or once with `--scale`,

@@ -27,7 +27,8 @@ The system partition is writable only while the files are copied.
 
 **Screen resolution.** There are three packages, one per resolution: `800x480` (6.5" screens), `1280x480`
 (8.8", e.g. F40 – car-verified) and `1440x540` (10.25"). On an EntryNav2, `cat /sys/class/drm/card0-*/modes`
-(over SSH) shows it. 800x480 and 1440x540 are the same look at another scale; not yet tried in a car.
+(over SSH) shows it. 1440x540 is the 1280x480 look at another scale; 800x480 has its own layout with bigger numbers
+for the smaller screen. Neither package has been tried in a car yet.
 
 Both packages install the same way, and the same way as on NBT Evo: the tar goes to `/tmp`, unpacks to
 `/tmp/GaugeApp` and `install.sh` runs there ([the install standard](Install_Standard.md), shared with other apps).
